@@ -342,7 +342,7 @@ void FillVulkanCreateInfoSizesAndType(const Texture& texture, VkImageCreateInfo*
     const Extent3D& size = texture.GetBaseSize();
 
     info->mipLevels = texture.GetNumMipLevels();
-    info->samples = VulkanSampleCount(texture.GetSampleCount());
+    info->samples = VulkanSampleCount(ToBackend(texture.GetDevice()), texture.GetSampleCount());
 
     // Fill in the image type, and paper over differences in how the array layer count is
     // specified between WebGPU and Vulkan.
@@ -835,12 +835,27 @@ VkImageLayout VulkanImageLayoutForDepthStencilAttachment(const Format& format,
     return VulkanImageLayout(format, MergeDepthStencilUsage(depth, stencil));
 }
 
-VkSampleCountFlagBits VulkanSampleCount(uint32_t sampleCount) {
+// FrightWorks patch: 2 and 8 samples, which Vulkan only has on GPUs that report them. Every texture,
+// pipeline and render pass gets its count from here, so they all agree: 2 or 8 when the GPU supports
+// that count for every attachment and sampled-image kind (its device limits), else 4, which Vulkan
+// guarantees.
+VkSampleCountFlagBits VulkanSampleCount(const Device* device, uint32_t sampleCount) {
     switch (sampleCount) {
         case 1:
             return VK_SAMPLE_COUNT_1_BIT;
         case 4:
             return VK_SAMPLE_COUNT_4_BIT;
+        case 2:
+        case 8: {
+            const VkPhysicalDeviceLimits& limits = device->GetDeviceInfo().properties.limits;
+            const VkSampleCountFlags supported =
+                limits.framebufferColorSampleCounts & limits.framebufferDepthSampleCounts &
+                limits.framebufferStencilSampleCounts & limits.sampledImageColorSampleCounts &
+                limits.sampledImageDepthSampleCounts & limits.sampledImageStencilSampleCounts;
+            const VkSampleCountFlagBits wanted =
+                sampleCount == 2 ? VK_SAMPLE_COUNT_2_BIT : VK_SAMPLE_COUNT_8_BIT;
+            return (supported & wanted) != 0u ? wanted : VK_SAMPLE_COUNT_4_BIT;
+        }
     }
     DAWN_UNREACHABLE();
 }

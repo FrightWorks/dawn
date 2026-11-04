@@ -584,7 +584,7 @@ ResultOrError<RenderPipeline::SpecializationResult> RenderPipeline::InitializeSp
     multisample.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
     multisample.pNext = nullptr;
     multisample.flags = 0;
-    multisample.rasterizationSamples = VulkanSampleCount(GetSampleCount());
+    multisample.rasterizationSamples = VulkanSampleCount(ToBackend(GetDevice()), GetSampleCount());
     multisample.sampleShadingEnable = UsesFramebufferFetch() ? VK_TRUE : VK_FALSE;
     multisample.minSampleShading = 1.0f;
     // VkPipelineMultisampleStateCreateInfo.pSampleMask is an array of length

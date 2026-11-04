@@ -61,7 +61,7 @@ VkImageCreateFlags VulkanImageCreateFlags(const DeviceBase* device,
 VkImageLayout VulkanImageLayoutForDepthStencilAttachment(const Format& format,
                                                          bool depthReadOnly,
                                                          bool stencilReadOnly);
-VkSampleCountFlagBits VulkanSampleCount(uint32_t sampleCount);
+VkSampleCountFlagBits VulkanSampleCount(const Device* device, uint32_t sampleCount);
 
 MaybeError ValidateVulkanImageCanBeWrapped(const DeviceBase* device,
                                            const UnpackedPtr<TextureDescriptor>& descriptor);

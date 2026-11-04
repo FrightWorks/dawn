@@ -1032,12 +1032,14 @@ ResultOrError<TextureViewDescriptor> GetTextureViewDescriptorWithDefaults(
     return desc;
 }
 
-// WebGPU only supports sample counts of 1 and 4. We could expand to more based on
-// platform support, but it would probably be a feature.
+// WebGPU only supports sample counts of 1 and 4. FrightWorks patch: 2 and 8 are accepted too, for
+// the Vulkan backend, which uses them when the GPU supports them and 4 otherwise (VulkanSampleCount).
 bool IsValidSampleCount(uint32_t sampleCount) {
     switch (sampleCount) {
         case 1:
+        case 2:
         case 4:
+        case 8:
             return true;
 
         default:

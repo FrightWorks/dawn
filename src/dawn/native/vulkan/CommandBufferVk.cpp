@@ -880,7 +880,7 @@ MaybeError RecordBeginDynamicRenderPass(CommandRecordingContext* recordingContex
         msrtss.pNext = nullptr;
         msrtss.multisampledRenderToSingleSampledEnable = VK_TRUE;
         msrtss.rasterizationSamples =
-            VulkanSampleCount(renderPass->attachmentState->GetSampleCount());
+            VulkanSampleCount(device, renderPass->attachmentState->GetSampleCount());
 
         renderInfo.pNext = &msrtss;
     }

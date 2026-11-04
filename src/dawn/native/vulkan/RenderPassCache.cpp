@@ -143,7 +143,7 @@ class RenderPassCreateInfo2 {
 
 template <class InfoType>
 void InitializePassInfo(Device* device, const RenderPassCacheQuery& query, InfoType& passInfo) {
-    VkSampleCountFlagBits vkSampleCount = VulkanSampleCount(query.sampleCount);
+    VkSampleCountFlagBits vkSampleCount = VulkanSampleCount(device, query.sampleCount);
 
     const bool framebufferFetchEnabled = device->HasFeature(Feature::FramebufferFetch);
 
@@ -422,7 +422,7 @@ ResultOrError<RenderPassCache::RenderPassInfo> RenderPassCache::CreateRenderPass
                 PNextChainBuilder subpassChain(&subpass);
 
                 msrtss.multisampledRenderToSingleSampledEnable = VK_TRUE;
-                msrtss.rasterizationSamples = VulkanSampleCount(query.sampleCount);
+                msrtss.rasterizationSamples = VulkanSampleCount(mDevice, query.sampleCount);
 
                 subpassChain.Add(&msrtss,
                                  VK_STRUCTURE_TYPE_MULTISAMPLED_RENDER_TO_SINGLE_SAMPLED_INFO_EXT);
